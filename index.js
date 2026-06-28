@@ -1,4 +1,5 @@
 const mineflayer = require("mineflayer");
+const http = require("http");
 
 // ============================
 //  اعدادات البوت — غيّر هنا
@@ -6,18 +7,19 @@ const mineflayer = require("mineflayer");
 const CONFIG = {
   host: "auraempire-M05H.aternos.me", // عنوان السيرفر
   port: 61873,                         // البورت
-  username: "aura18216",               // اسم البوت (بدون مسافات)
-  version: false,                      // كشف تلقائي
+  username: "aura18216",               // اسم البوت
+  version: null,                       // كشف تلقائي
 };
 // ============================
 
-const RECONNECT_DELAY = 10 * 1000; // 10 ثواني
+const RECONNECT_DELAY = 10 * 1000;       // 10 ثواني
 const AFK_ROTATION_INTERVAL = 15 * 1000; // دوران كل 15 ثانية
-const JUMP_INTERVAL = 45 * 1000; // قفز كل 45 ثانية
+const JUMP_INTERVAL = 45 * 1000;         // قفز كل 45 ثانية
 
 let reconnectCount = 0;
 let afkInterval = null;
 let jumpInterval = null;
+let reconnectTimer = null;
 
 function log(msg) {
   const time = new Date().toLocaleTimeString();
@@ -25,11 +27,19 @@ function log(msg) {
 }
 
 function clearTimers() {
-  if (afkInterval) { clearInterval(afkInterval); afkInterval = null; }
-  if (jumpInterval) { clearInterval(jumpInterval); jumpInterval = null; }
+  if (afkInterval)    { clearInterval(afkInterval);   afkInterval   = null; }
+  if (jumpInterval)   { clearInterval(jumpInterval);  jumpInterval  = null; }
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+}
+
+function scheduleReconnect() {
+  reconnectCount++;
+  log(`🔄 إعادة المحاولة ${reconnectCount} بعد ${RECONNECT_DELAY / 1000}s...`);
+  reconnectTimer = setTimeout(startBot, RECONNECT_DELAY);
 }
 
 function startBot() {
+  clearTimers();
   log(`جاري الاتصال بـ ${CONFIG.host}:${CONFIG.port} كـ ${CONFIG.username} ...`);
 
   const opts = {
@@ -40,7 +50,14 @@ function startBot() {
   };
   if (CONFIG.version) opts.version = CONFIG.version;
 
-  const bot = mineflayer.createBot(opts);
+  let bot;
+  try {
+    bot = mineflayer.createBot(opts);
+  } catch (err) {
+    log(`خطأ في إنشاء البوت: ${err.message}`);
+    scheduleReconnect();
+    return;
+  }
 
   bot.on("login", () => {
     reconnectCount = 0;
@@ -85,10 +102,18 @@ function startBot() {
 
   bot.on("end", (reason) => {
     clearTimers();
-    reconnectCount++;
-    log(`❌ انقطع الاتصال (${reason}). إعادة المحاولة ${reconnectCount} بعد ${RECONNECT_DELAY / 1000}s...`);
-    setTimeout(startBot, RECONNECT_DELAY);
+    log(`❌ انقطع الاتصال (${reason}).`);
+    scheduleReconnect();
   });
 }
+
+// سيرفر HTTP بسيط يمنع Railway من النوم
+const PORT = process.env.PORT || 3000;
+http.createServer((req, res) => {
+  res.writeHead(200);
+  res.end("Bot is running ✅");
+}).listen(PORT, () => {
+  log(`HTTP server على البورت ${PORT}`);
+});
 
 startBot();
