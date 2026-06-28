@@ -6,7 +6,7 @@ const mineflayer = require("mineflayer");
 const CONFIG = {
   host: "auraempire-M05H.aternos.me", // عنوان السيرفر
   port: 61873,                         // البورت
-  username: "Aura_afk",               // اسم البوت (بدون مسافات)
+  username: "aura18216",               // اسم البوت (بدون مسافات)
   version: false,                      // كشف تلقائي
 };
 // ============================
