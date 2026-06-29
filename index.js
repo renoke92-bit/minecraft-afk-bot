@@ -8,7 +8,7 @@ const CONFIG = {
   host: "auraempire-M05H.aternos.me", // عنوان السيرفر
   port: 61873,                         // البورت
   username: "aura18216",               // اسم البوت
-  version: null,                       // كشف تلقائي
+  version: "1.21.4",                   // أحدث إصدار مدعوم
 };
 // ============================
 
@@ -46,9 +46,9 @@ function startBot() {
     host: CONFIG.host,
     port: CONFIG.port,
     username: CONFIG.username,
+    version: CONFIG.version,
     auth: "offline",
   };
-  if (CONFIG.version) opts.version = CONFIG.version;
 
   let bot;
   try {
