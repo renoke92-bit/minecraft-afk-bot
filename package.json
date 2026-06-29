@@ -9,6 +9,7 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "mineflayer": "^4.37.1"
+    "mineflayer": "latest",
+    "minecraft-protocol": "latest"
   }
 }
