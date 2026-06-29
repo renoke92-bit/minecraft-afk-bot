@@ -5,7 +5,7 @@ const http = require("http");
 //  اعدادات البوت — غيّر هنا
 // ============================
 const CONFIG = {
-  host: "auraempire-M05H.aternos.me", // عنوان السيرفر
+  host: "dynamic-10.magmanode.com",   // عنوان السيرفر
   port: 61873,                         // البورت
   username: "aura18216",               // اسم البوت
   version: "1.21.4",                   // أحدث إصدار مدعوم
