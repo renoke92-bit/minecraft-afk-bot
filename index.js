@@ -8,7 +8,7 @@ const CONFIG = {
   host: "dynamic-10.magmanode.com",   // عنوان السيرفر
   port: 25580,                         // البورت
   username: "aura18216",               // اسم البوت
-  version: "1.26.32",                  // أحدث إصدار مدعوم
+  version: null,                        // auto-detect protocol version
 };
 // ============================
 
